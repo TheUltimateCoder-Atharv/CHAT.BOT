@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MindEase 3.0 Chatbot</title>
+<style>
+body {
+  font-family: 'Nunito', sans-serif;
+  background: linear-gradient(135deg, #89f7fe, #66a6ff);
+  height: 100vh;
+  margin: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+.chat-container {
+  width: 90%;
+  max-width: 450px;
+  background: white;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.chat-header {
+  background: #66a6ff;
+  color: white;
+  padding: 15px;
+  text-align: center;
+  font-size: 1.2em;
+  font-weight: bold;
+}
+.chat-box {
+  flex: 1;
+  overflow-y: auto;
+  padding: 15px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.message {
+  padding: 10px 14px;
+  border-radius: 18px;
+  max-width: 75%;
+  line-height: 1.4;
+  font-size: 15px;
+}
+.user {
+  align-self: flex-end;
+  background: #66a6ff;
+  color: white;
+}
+.bot {
+  align-self: flex-start;
+  background: #f1f1f1;
+}
+.typing {
+  font-style: italic;
+  opacity: 0.7;
+}
+.chat-input {
+  display: flex;
+  border-top: 1px solid #ddd;
+}
+.chat-input input {
+  flex: 1;
+  border: none;
+  padding: 12px;
+  font-size: 15px;
+  outline: none;
+}
+.chat-input button {
+  background: #66a6ff;
+  border: none;
+  color: white;
+  padding: 0 20px;
+  cursor: pointer;
+  font-size: 16px;
+  transition: 0.3s;
+}
+.chat-input button:hover {
+  background: #558dff;
+}
+</style>
+</head>
+<body>
+
+<div class="chat-container">
+  <div class="chat-header">💬 MindEase 3.0 Chatbot</div>
+  <div class="chat-box" id="chat-box"></div>
+  <div class="chat-input">
+    <input type="text" id="user-input" placeholder="Type your message...">
+    <button id="send-btn">Send</button>
+  </div>
+</div>
+
+<script>
+const chatBox = document.getElementById('chat-box');
+const userInput = document.getElementById('user-input');
+const sendBtn = document.getElementById('send-btn');
+
+function appendMessage(content, sender) {
+  const msg = document.createElement('div');
+  msg.classList.add('message', sender);
+  msg.textContent = content;
+  chatBox.appendChild(msg);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function botTypingAnimation(callback) {
+  const typing = document.createElement('div');
+  typing.classList.add('message', 'bot', 'typing');
+  typing.textContent = 'MindEase is typing...';
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+  setTimeout(() => {
+    typing.remove();
+    callback();
+  }, 1200);
+}
+
+function processMessage(input) {
+  const lower = input.toLowerCase().trim();
+  let response = "";
+
+  // --- Mood-related responses ---
+  if (lower.includes("happy") || lower.includes("excited") || lower.includes("calm")) {
+    response = "That's wonderful! Keep that positive energy flowing 🌞";
+  } else if (lower.includes("sad") || lower.includes("lonely")) {
+    response = "I'm here for you 💙 Remember, your feelings are valid and they will pass.";
+  } else if (lower.includes("anxious") || lower.includes("worried")) {
+    response = "Let's take a deep breath together 🌿 Inhale... hold... exhale... feel better?";
+  } else if (lower.includes("tired") || lower.includes("sleepy")) {
+    response = "You deserve rest 😴 Try dimming the lights and doing a short breathing exercise.";
+  } else if (lower.includes("angry") || lower.includes("frustrated")) {
+    response = "Take a slow breath 😌 Let the anger flow out as you exhale. You're doing fine.";
+  } else if (lower.includes("bored")) {
+    response = "How about doing something fun or creative? 🎨 Try journaling or a 5-minute walk.";
+  } else if (lower.includes("stressed") || lower.includes("overwhelmed")) {
+    response = "Let's slow down 🌸 Try a meditation or deep breathing exercise.";
+  } else if (lower.includes("restless")) {
+    response = "It sounds like you need to stretch or move a bit 🧘 Try some gentle movement.";
+
+  // --- Breathing / Meditation / Relaxation ---
+  } else if (lower.includes("breathe") || lower.includes("breathing")) {
+    response = "Let's begin 🌬️ Inhale 4... hold 4... exhale 4... repeat a few times.";
+  } else if (lower.includes("meditate") || lower.includes("meditation") || lower.includes("relax")) {
+    response = "🧘 Sit comfortably, close your eyes, and focus on slow breathing for 30 seconds.";
+  } else if (lower.includes("sleep")) {
+    response = "Try playing soft music or breathing deeply. Sweet dreams 😴";
+  } else if (lower.includes("stop meditation") || lower.includes("pause breathing") || lower.includes("stop breathing")) {
+    response = "Stopping the session 🛑 Take your time to come back gently.";
+
+  // --- Music / Sounds ---
+  } else if (lower.includes("music") || lower.includes("sounds")) {
+    if (lower.includes("pause") || lower.includes("stop")) {
+      response = "⏸️ Pausing the music... silence can also be peaceful.";
+    } else if (lower.includes("ocean")) {
+      response = "🌊 Imagine waves crashing softly on the shore... peaceful, right?";
+    } else if (lower.includes("rain")) {
+      response = "🌧️ Soft rain falling... calming and steady.";
+    } else if (lower.includes("forest")) {
+      response = "🌲 You’re surrounded by forest sounds — birds, wind, and calm energy.";
+    } else {
+      response = "🎵 Playing relaxing background music in your mind...";
+    }
+
+  // --- Affirmations / Motivation ---
+  } else if (lower.includes("affirmation") || lower.includes("quote") || lower.includes("positive") || lower.includes("inspire") || lower.includes("motivation")) {
+    const affirmations = [
+      "You are stronger than you think 🌟",
+      "Every breath is a new beginning 🌿",
+      "Peace begins the moment you let go of control 💫",
+      "You have everything within you to succeed 🌈",
+      "You are enough, just as you are 💖"
+    ];
+    response = affirmations[Math.floor(Math.random() * affirmations.length)];
+  } else if (lower.includes("cheer me up") || lower.includes("make me feel better")) {
+    response = "Remember — even small steps count 🌼 You're doing great!";
+  } else if (lower.includes("focused") || lower.includes("focus")) {
+    response = "Minimize distractions, take short breaks, and breathe — you’ve got this 🎯";
+
+  // --- Math / Learning ---
+  } else if (lower.match(/(\d+[\+\-\*\/\%\^]\d+)/)) {
+    try {
+      const clean = lower.replace("^", "**");
+      const result = eval(clean);
+      response = `🧮 The answer is: ${result}`;
+    } catch {
+      response = "That doesn’t look like a valid math expression 🤔";
+    }
+  } else if (lower.includes("math") || lower.includes("calculate")) {
+    response = "Sure! Just type something like '12*4' or '45/5' and I'll solve it 🧮";
+
+  // --- General Chat / Info ---
+  } else if (lower.includes("how are you")) {
+    response = "I'm feeling calm and ready to help 🌸 How about you?";
+  } else if (lower.includes("your name")) {
+    response = "I'm MindEase 3.0 — your AI wellness companion 💬";
+  } else if (lower.includes("who created you")) {
+    response = "I was created by a wonderful team — Atharv, Akhilan, Pari, Pranathi, Vikramaditya, and Mokshith 👏";
+  } else if (lower.includes("joke")) {
+    response = "Why don’t scientists trust atoms? Because they make up everything! 😂";
+  } else if (lower.includes("interesting") || lower.includes("fun fact")) {
+    response = "Did you know? Smiling can actually boost your immune system 😁";
+  } else if (lower.includes("teach")) {
+    response = "Learning something new daily keeps your mind fresh 💡";
+  } else if (lower.includes("what can you do") || lower.includes("help") || lower.includes("commands")) {
+    response = "I can help with moods, breathing, affirmations, music, math, and relaxation 🧘 Type 'show commands' to see examples.";
+  } else if (lower.includes("advice")) {
+    response = "Start small — take one calm breath, one kind thought, one positive action 💫";
+  } else if (lower.includes("tips")) {
+    response = "Tip: Set small goals and take mindful breaks 🌼 Balance is key.";
+  } else if (lower.includes("time")) {
+    response = `🕒 It's currently ${new Date().toLocaleTimeString()}`;
+  } else if (lower.includes("date")) {
+    response = `📅 Today's date is ${new Date().toLocaleDateString()}`;
+  } else if (lower.includes("meaning of life")) {
+    response = "To live, to love, to grow, and to be present 🌱";
+  } else if (lower.includes("who am i")) {
+    response = "You are a unique, amazing human being 🌟";
+  } else if (lower.includes("listen") || lower.includes("understand")) {
+    response = "Of course — I'm listening 👂 Tell me how you're feeling.";
+
+  // --- Reflection / Advice ---
+  } else if (lower.includes("relax my mind")) {
+    response = "Focus on your breath, slow down your thoughts 🌬️";
+  } else if (lower.includes("sleep better")) {
+    response = "Avoid screens before bed, and try mindful breathing 💤";
+  } else if (lower.includes("manage stress")) {
+    response = "Take breaks, breathe deeply, and remind yourself you can handle it 💪";
+  } else if (lower.includes("stay productive")) {
+    response = "Use the Pomodoro technique: work 25 mins, rest 5 mins 🔄";
+  } else if (lower.includes("improve my mood")) {
+    response = "Listen to uplifting music or recall something you're grateful for 🌻";
+  } else if (lower.includes("calm anxiety")) {
+    response = "Try grounding yourself — name 5 things you see, 4 you feel, 3 you hear 🌿";
+  } else if (lower.includes("when angry")) {
+    response = "Take a step back, breathe, and let go of what you can’t control 🔥";
+  } else if (lower.includes("focus better")) {
+    response = "Eliminate distractions and focus on one small task 🎯";
+
+  // --- Scene / Visualization ---
+  } else if (lower.includes("scene") || lower.includes("background")) {
+    response = "Imagine a peaceful place — forest, ocean, or mountains 🌄 Close your eyes and breathe.";
+  
+  // --- Stop / Cancel / Misc ---
+  } else if (lower.includes("stop") || lower.includes("cancel") || lower.includes("exit") || lower.includes("abort") || lower.includes("pause")) {
+    response = "Okay, pausing everything 🛑 Take a moment to center yourself.";
+  } else {
+    response = "I'm here to support you 💬 Try saying something like 'I'm anxious' or 'Play music'.";
+  }
+
+  botTypingAnimation(() => appendMessage(response, "bot"));
+}
+
+sendBtn.addEventListener('click', () => {
+  const text = userInput.value.trim();
+  if (!text) return;
+  appendMessage(text, "user");
+  userInput.value = "";
+  processMessage(text);
+});
+
+userInput.addEventListener('keypress', e => {
+  if (e.key === "Enter") sendBtn.click();
+});
+
+// Greeting
+appendMessage("Hi! I'm MindEase 🤖 — How are you feeling today?", "bot");
+</script>
+
+</body>
+</html>
